@@ -85,7 +85,7 @@ jobs:
 
       # Sincroniza o código + assets compilados via rsync
       - name: Deploy files via rsync
-        uses: burnett01/rsync-deployments@7
+        uses: burnett01/rsync-deployments@7.0.1
         with:
           switches: -avzr --delete --exclude='.env' --exclude='storage/' --exclude='database/database.sqlite' --exclude='.git/' --exclude='node_modules/' --exclude='tests/' --exclude='.github/'
           path: ./
