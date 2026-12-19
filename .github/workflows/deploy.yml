@@ -104,10 +104,11 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT }}
           script: |
-            cd ${{ secrets.PROJECT_PATH }}
+            cd "${{ secrets.PROJECT_PATH }}"
 
             # Modo manutenção (com bypass secreto caso precise acessar)
             php artisan down --secret="${{ secrets.MAINTENANCE_SECRET }}"
+            trap 'php artisan up' EXIT
 
             # Instala dependências de produção
             # Na Hostinger compartilhada, use "composer2" no lugar de "composer"

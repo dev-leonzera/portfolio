@@ -82,8 +82,10 @@ class PortfolioController extends Controller
     {
         $query = Project::with('images')
             ->where(function ($q) use ($slug) {
-                $q->where('slug', $slug)
-                  ->orWhere('id', $slug);
+                $q->where('slug', $slug);
+                if (ctype_digit((string) $slug)) {
+                    $q->orWhere('id', (int) $slug);
+                }
             });
 
         if (!auth()->check()) {

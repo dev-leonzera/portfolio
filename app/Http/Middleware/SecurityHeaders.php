@@ -25,10 +25,10 @@ class SecurityHeaders
         $response->headers->set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=()');
         $devSources = app()->isLocal()
-            ? ' http://localhost:5173 http://[::1]:5173'
+            ? ' http://localhost:5173 http://127.0.0.1:5173 http://[::1]:5173'
             : '';
         $devConnect = app()->isLocal()
-            ? ' http://localhost:5173 http://[::1]:5173 ws://localhost:5173 ws://[::1]:5173'
+            ? ' http://localhost:5173 http://127.0.0.1:5173 http://[::1]:5173 ws://localhost:5173 ws://127.0.0.1:5173 ws://[::1]:5173'
             : '';
 
         // CSP ajustado para Vite, fontes, Prism.js, CKEditor e imagens do storage

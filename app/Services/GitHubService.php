@@ -20,7 +20,7 @@ class GitHubService
      */
     public function getUsername(): string
     {
-        return config('services.github.username', env('GITHUB_USERNAME', 'dev-leonzera'));
+        return (string) config('services.github.username', 'dev-leonzera');
     }
 
     /**
@@ -28,7 +28,7 @@ class GitHubService
      */
     public function getToken(): ?string
     {
-        $token = config('services.github.token', env('GITHUB_TOKEN'));
+        $token = config('services.github.token');
         return !empty($token) ? $token : null;
     }
 
@@ -91,7 +91,12 @@ class GitHubService
                 throw new Exception("Falha na API do GitHub: {$message} (Status {$status})");
             }
 
-            return $response->json();
+            $data = $response->json();
+            if (!is_array($data)) {
+                throw new Exception('Resposta inválida da API do GitHub.');
+            }
+
+            return $data;
         } catch (Exception $e) {
             Log::error("GitHubService Exception: " . $e->getMessage());
             throw $e;

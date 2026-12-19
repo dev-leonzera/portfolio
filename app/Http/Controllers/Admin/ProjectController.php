@@ -57,8 +57,8 @@ class ProjectController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
             'photos' => 'nullable|array',
             'photos.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'project_link' => 'nullable|url',
-            'github_link' => 'nullable|url',
+            'project_link' => 'nullable|url:http,https|max:2048',
+            'github_link' => 'nullable|url:http,https|max:2048',
             'technologies' => 'required',
             'order' => 'required|integer|min:0',
             'is_visible' => 'nullable',
@@ -70,9 +70,9 @@ class ProjectController extends Controller
             $validated['technologies'] = array_values(array_filter(array_map('trim', explode(',', $validated['technologies']))));
         }
 
-        // Trata o slug
-        $baseSlug = $request->filled('slug') ? Str::slug($request->slug) : Str::slug($request->title);
-        $slug = $baseSlug ?: 'projeto-' . time();
+        // Trata o slug garantindo base válida antes do loop de unicidade
+        $baseSlug = ($request->filled('slug') ? Str::slug($request->slug) : Str::slug($request->title)) ?: 'projeto-' . time();
+        $slug = $baseSlug;
         $counter = 1;
         while (Project::where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $counter++;
@@ -136,8 +136,8 @@ class ProjectController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
             'photos' => 'nullable|array',
             'photos.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'project_link' => 'nullable|url',
-            'github_link' => 'nullable|url',
+            'project_link' => 'nullable|url:http,https|max:2048',
+            'github_link' => 'nullable|url:http,https|max:2048',
             'technologies' => 'required',
             'order' => 'required|integer|min:0',
             'is_visible' => 'nullable',
@@ -158,7 +158,8 @@ class ProjectController extends Controller
             $baseSlug = $project->slug;
         }
 
-        $slug = $baseSlug ?: 'projeto-' . $project->id;
+        $baseSlug = $baseSlug ?: 'projeto-' . $project->id;
+        $slug = $baseSlug;
         $counter = 1;
         while (Project::where('slug', $slug)->where('id', '!=', $project->id)->exists()) {
             $slug = $baseSlug . '-' . $counter++;
