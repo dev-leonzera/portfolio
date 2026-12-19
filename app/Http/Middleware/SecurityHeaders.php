@@ -36,7 +36,7 @@ class SecurityHeaders
                "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$devSources} https://cdnjs.cloudflare.com https://cdn.ckeditor.com; " .
                "style-src 'self' 'unsafe-inline'{$devSources} https://fonts.googleapis.com https://fonts.bunny.net https://cdnjs.cloudflare.com; " .
                "font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net data:; " .
-               "img-src 'self' data: blob: https://via.placeholder.com https://images.unsplash.com https://avatars.githubusercontent.com; " .
+               "img-src 'self' data: blob: https://via.placeholder.com https://images.unsplash.com https://avatars.githubusercontent.com https://cdn.simpleicons.org; " .
                "connect-src 'self'{$devConnect};";
         
         $response->headers->set('Content-Security-Policy', $csp);
