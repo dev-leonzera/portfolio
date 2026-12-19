@@ -39,10 +39,10 @@
                     </svg>
                 </a>
             </div>
-            <h3 class="text-xl font-bold text-white mb-2 font-outfit">Projetos</h3>
-            <p class="text-gray-500 text-sm mb-8 leading-relaxed">Adicione, edite ou remova os trabalhos realizados da vitrine principal.</p>
-            <a href="{{ route('admin.projects.create') }}" class="btn-premium w-full text-center py-4 text-xs">
-                Novo Projeto
+            <h3 class="text-xl font-bold text-white mb-2 font-outfit">Projetos & GitHub</h3>
+            <p class="text-gray-500 text-sm mb-8 leading-relaxed">Sincronize seus repositórios do GitHub e selecione os trabalhos da vitrine.</p>
+            <a href="{{ route('admin.projects.index') }}" class="btn-premium w-full text-center py-4 text-xs">
+                Gerenciar & Sincronizar
             </a>
         </div>
 

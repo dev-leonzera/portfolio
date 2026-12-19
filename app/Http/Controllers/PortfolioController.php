@@ -27,7 +27,7 @@ class PortfolioController extends Controller
             ELSE 5 END")
             ->orderBy('order', 'asc')
             ->get();
-        $projects = Project::orderBy('order', 'asc')->get();
+        $projects = Project::visible()->with('images')->orderBy('order', 'asc')->get();
         $posts = Post::whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->orderBy('published_at', 'desc')
@@ -70,5 +70,28 @@ class PortfolioController extends Controller
             ->firstOrFail();
 
         return view('portfolio.post', compact('post'));
+    }
+
+    /**
+     * Display a single project page.
+     *
+     * @param string $slug
+     * @return \Illuminate\View\View
+     */
+    public function project($slug)
+    {
+        $query = Project::with('images')
+            ->where(function ($q) use ($slug) {
+                $q->where('slug', $slug)
+                  ->orWhere('id', $slug);
+            });
+
+        if (!auth()->check()) {
+            $query->where('is_visible', true);
+        }
+
+        $project = $query->firstOrFail();
+
+        return view('portfolio.project', compact('project'));
     }
 }

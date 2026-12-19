@@ -44,9 +44,6 @@
         <!-- Styles / Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        <!-- Alpine.js -->
-        <script src="//unpkg.com/alpinejs" defer></script>
-
         <!-- Animation Script -->
         <script>
             document.addEventListener('DOMContentLoaded', function() {
@@ -103,7 +100,7 @@
         <!-- JSON-LD -->
         <script type="application/ld+json">
         {
-          "@context": "https://schema.org",
+          "@@context": "https://schema.org",
           "@type": "Person",
           "name": "Leonardo Andrade",
           "alternateName": "DevLeonzera",

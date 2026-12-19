@@ -19,6 +19,7 @@ Route::get('/', [PortfolioController::class, 'index'])->name('home');
 
 Route::get('/ebook', [EbookController::class, 'index'])->name('ebook');
 Route::get('/blog/{slug}', [PortfolioController::class, 'post'])->name('post.show');
+Route::get('/projetos/{slug}', [PortfolioController::class, 'project'])->name('project.show');
 
 Route::get('/lang/{locale}', function ($locale) {
     if (in_array($locale, ['en', 'pt'])) {
@@ -28,8 +29,15 @@ Route::get('/lang/{locale}', function ($locale) {
 })->name('lang.switch');
 
 Route::get('/sitemap.xml', function () {
-    $posts = \App\Models\Post::whereNotNull('published_at')->orderBy('updated_at', 'desc')->get();
-    return response()->view('sitemap', compact('posts'))->header('Content-Type', 'text/xml');
+    $posts = \App\Models\Post::whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->orderBy('updated_at', 'desc')
+        ->get();
+    $projects = \App\Models\Project::visible()
+        ->whereNotNull('slug')
+        ->orderBy('updated_at', 'desc')
+        ->get();
+    return response()->view('sitemap', compact('posts', 'projects'))->header('Content-Type', 'text/xml');
 });
 
 Route::get('/robots.txt', function () {
@@ -51,6 +59,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
     // Rotas de gerenciamento de conteúdo
     Route::resource('skills', SkillController::class);
+    Route::delete('projects/images/{image}', [ProjectController::class, 'destroyImage'])->name('projects.images.destroy');
+    Route::post('projects/sync', [ProjectController::class, 'sync'])->name('projects.sync');
+    Route::patch('projects/{project}/toggle-visibility', [ProjectController::class, 'toggleVisibility'])->name('projects.toggle-visibility');
     Route::resource('projects', ProjectController::class);
     Route::resource('experiences', ExperienceController::class);
     Route::resource('educations', EducationController::class);
@@ -60,6 +71,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::resource('contacts', ContactController::class)->only(['index', 'show', 'destroy']);
 });
 
-Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->name('contact.store');
+Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
 
 require __DIR__.'/auth.php';

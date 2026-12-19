@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'github' => [
+        'username' => env('GITHUB_USERNAME', 'dev-leonzera'),
+        'token' => env('GITHUB_TOKEN', null),
+    ],
+
 ];

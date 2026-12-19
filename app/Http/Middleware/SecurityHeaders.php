@@ -24,13 +24,20 @@ class SecurityHeaders
         $response->headers->set('X-XSS-Protection', '1; mode=block');
         $response->headers->set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=()');
-        // CSP configurado para permitir recursos do Vite e fontes externas
+        $devSources = app()->isLocal()
+            ? ' http://localhost:5173 http://[::1]:5173'
+            : '';
+        $devConnect = app()->isLocal()
+            ? ' http://localhost:5173 http://[::1]:5173 ws://localhost:5173 ws://[::1]:5173'
+            : '';
+
+        // CSP ajustado para Vite, fontes, Prism.js, CKEditor e imagens do storage
         $csp = "default-src 'self'; " .
-               "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:5173 http://[::1]:5173 https://unpkg.com; " .
-               "style-src 'self' 'unsafe-inline' http://localhost:5173 http://[::1]:5173 https://fonts.googleapis.com https://fonts.bunny.net; " .
-               "font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net; " .
-               "img-src 'self' data: https://via.placeholder.com https://images.unsplash.com; " .
-               "connect-src 'self' http://localhost:5173 http://[::1]:5173 ws://localhost:5173 ws://[::1]:5173;";
+               "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$devSources} https://cdnjs.cloudflare.com https://cdn.ckeditor.com; " .
+               "style-src 'self' 'unsafe-inline'{$devSources} https://fonts.googleapis.com https://fonts.bunny.net https://cdnjs.cloudflare.com; " .
+               "font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net data:; " .
+               "img-src 'self' data: blob: https://via.placeholder.com https://images.unsplash.com https://avatars.githubusercontent.com; " .
+               "connect-src 'self'{$devConnect};";
         
         $response->headers->set('Content-Security-Policy', $csp);
 

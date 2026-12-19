@@ -52,8 +52,14 @@ class PostController extends Controller
             $validated['content_en'] = Purify::clean($validated['content_en']);
         }
         
-        // Gera o slug
-        $validated['slug'] = Str::slug($validated['title']);
+        // Gera slug único
+        $baseSlug = Str::slug($validated['title']) ?: 'post-' . time();
+        $slug = $baseSlug;
+        $counter = 1;
+        while (Post::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+        $validated['slug'] = $slug;
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('posts', 'public');
@@ -108,9 +114,15 @@ class PostController extends Controller
             $validated['content_en'] = Purify::clean($validated['content_en']);
         }
         
-        // Atualiza o slug se o título mudou
+        // Atualiza o slug se o título mudou garantindo unicidade
         if ($post->title !== $validated['title']) {
-            $validated['slug'] = Str::slug($validated['title']);
+            $baseSlug = Str::slug($validated['title']) ?: 'post-' . $post->id;
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Post::where('slug', $slug)->where('id', '!=', $post->id)->exists()) {
+                $slug = $baseSlug . '-' . $counter++;
+            }
+            $validated['slug'] = $slug;
         }
 
         if ($request->hasFile('image')) {
@@ -152,11 +164,11 @@ class PostController extends Controller
      */
     public function uploadImage(Request $request)
     {
-        if ($request->hasFile('file')) {
-            $path = $request->file('file')->store('editor', 'public');
-            return response()->json(['location' => asset('storage/' . $path)]);
-        }
+        $request->validate([
+            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
 
-        return response()->json(['error' => 'No file uploaded'], 400);
+        $path = $request->file('file')->store('editor', 'public');
+        return response()->json(['location' => asset('storage/' . $path)]);
     }
 }
